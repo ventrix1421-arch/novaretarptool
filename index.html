@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Novare Tarpaulin Print Prep</title>
+<meta name="description" content="Prepare a tarpaulin for printing: add an image or PDF, set the size, margin, cutting lines and grommets, see the price, then download a print-ready PNG.">
+<meta name="theme-color" content="#14594c">
+<link rel="icon" href="/novare.png">
+<link rel="apple-touch-icon" href="/novare.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <main class="main" id="main">
+    <div class="main-header">
+      <h2>Preview</h2>
+      <span class="dim" id="dimLabel"></span>
+      <label id="guideRow"><input type="checkbox" id="guideToggle" checked> Guide labels <small>(not printed)</small></label>
+      <div id="zoomBar">
+        <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+        <span id="zoomVal">100%</span>
+        <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+        <button type="button" id="zoomFit">Fit</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <button type="button" class="empty-state" id="emptyState"><strong>Add your artwork</strong><br>Click to choose, drop a file, or paste a picture<br><small>Image, PDF or PPTX</small></button>
+      <canvas id="previewCanvas" role="img" aria-label="Print preview" hidden></canvas>
+    </div>
+    <div class="zoom-help">Drag to move · Alt or Ctrl + wheel to zoom · Double-click to zoom in or fit</div>
+    <div class="drop-overlay" aria-hidden="true">Drop to open</div>
+  </main>
+
+  <div class="sidebar">
+    <div class="settings">
+      <div class="brand">
+        <img src="/novare.png" alt="Novare" width="48" height="48">
+        <div><h1>Tarpaulin Print Prep</h1><p class="sub">Add artwork, set the size, download a print-ready PNG.</p></div>
+      </div>
+
+      <div class="section">
+        <button type="button" class="drop" id="dropZone">
+          <span id="dropText">Drop an image, PDF or PPTX, or <strong>click to browse</strong></span>
+          <span class="filename" id="fileName"></span>
+        </button>
+        <input type="file" id="fileInput" accept="image/*,.pdf,.pptx" hidden>
+        <div class="warn warn-strong" id="fileError" role="alert" hidden></div>
+        <div class="page-row" id="pageWrap" hidden>
+          <label for="pageInput">PDF page</label>
+          <input type="number" id="pageInput" value="1" min="1" step="1">
+          <span id="pageTotal"></span>
+        </div>
+        <button type="button" id="removeBtn" hidden>Remove image</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Print settings">
+        <button type="button" role="tab" id="tab-size" aria-controls="panel-size" aria-selected="true">Size</button>
+        <button type="button" role="tab" id="tab-margin" aria-controls="panel-margin" aria-selected="false" tabindex="-1">Margin</button>
+        <button type="button" role="tab" id="tab-marks" aria-controls="panel-marks" aria-selected="false" tabindex="-1">Marks</button>
+        <button type="button" role="tab" id="tab-grommets" aria-controls="panel-grommets" aria-selected="false" tabindex="-1">Grommets</button>
+      </div>
+
+      <div class="section panel" role="tabpanel" id="panel-size" aria-labelledby="tab-size">
+        <span class="field-label" id="presetLabel">Common sizes (feet, width × height)</span>
+        <div class="chips" id="presets" role="group" aria-labelledby="presetLabel"></div>
+        <div class="row">
+          <div><label class="field-label" for="widthInput">Width</label>
+            <input type="number" inputmode="decimal" id="widthInput" value="24" min="0.01" step="any"></div>
+          <div><label class="field-label" for="heightInput">Height</label>
+            <input type="number" inputmode="decimal" id="heightInput" value="36" min="0.01" step="any"></div>
+          <div><label class="field-label" for="unitSelect">Unit</label>
+            <select id="unitSelect">
+              <option value="in" selected>inches</option>
+              <option value="cm">cm</option>
+              <option value="ft">feet (ft)</option>
+              <option value="m">meters (m)</option>
+              <option value="px">pixels</option>
+            </select></div>
+        </div>
+        <div class="row">
+          <button type="button" class="secondary" id="swapBtn">⇄ Swap width / height</button>
+          <button type="button" class="secondary" id="matchBtn" disabled>Match image shape</button>
+        </div>
+        <div class="hint" id="shapeHint" hidden></div>
+        <div class="toggle-row">
+          <label for="stretchToggle">Stretch to fill the print area</label>
+          <span class="switch"><input type="checkbox" id="stretchToggle"><span class="slider-toggle"></span></span>
+        </div>
+        <div class="hint">Off keeps the image's proportions and centers it. On distorts it to fill the whole area.</div>
+        <label class="field-label" for="dpiSelect">Print resolution (DPI)</label>
+        <select id="dpiSelect">
+          <option value="72">72 — screen / draft</option>
+          <option value="150" selected>150 — standard tarpaulin</option>
+          <option value="300">300 — high quality</option>
+          <option value="auto">Auto — match my image</option>
+        </select>
+        <div class="hint">Higher DPI is sharper but makes a larger, slower file. 150 is typical for tarpaulins viewed at a distance.</div>
+      </div>
+
+      <div class="section panel" role="tabpanel" id="panel-margin" aria-labelledby="tab-margin" hidden>
+        <label class="field-label" for="marginSize">Margin size (all sides)</label>
+        <select id="marginSize">
+          <option value="0">0 in (no margin)</option>
+          <option value="0.5">0.5 in</option>
+          <option value="1" selected>1 in</option>
+          <option value="1.5">1.5 in</option>
+          <option value="2">2 in</option>
+        </select>
+        <div class="hint">The margin is added outside the print size.</div>
+        <label class="field-label" for="bgType">Background</label>
+        <select id="bgType">
+          <option value="white" selected>White</option>
+          <option value="black">Black</option>
+          <option value="custom">Custom color</option>
+          <option value="transparent">Transparent (for MTOP / RIP software)</option>
+        </select>
+        <div id="customColorWrap" hidden>
+          <label class="field-label" for="marginColor">Margin color</label>
+          <input type="color" id="marginColor" value="#ffffff">
+        </div>
+        <div class="hint" id="bgHint"></div>
+      </div>
+
+      <div class="section panel" role="tabpanel" id="panel-marks" aria-labelledby="tab-marks" hidden>
+        <div class="toggle-row">
+          <label for="cornerToggle">Show cutting marks</label>
+          <span class="switch"><input type="checkbox" id="cornerToggle" checked><span class="slider-toggle"></span></span>
+        </div>
+        <div id="markOptions">
+          <label class="field-label" for="markStyle">Style</label>
+          <select id="markStyle">
+            <option value="corners">Corner marks only</option>
+            <option value="outline" selected>Full cutting line (all 4 edges)</option>
+            <option value="both">Both</option>
+            <option value="topbottom">Cutting line: top and bottom only</option>
+            <option value="leftright">Cutting line: left and right only</option>
+          </select>
+          <div class="hint" id="markStyleHint"></div>
+          <label class="field-label" for="lineDash">Line pattern</label>
+          <select id="lineDash">
+            <option value="dashed" selected>Dashed (like a scissor-cut line)</option>
+            <option value="solid">Solid</option>
+          </select>
+          <label class="field-label" for="cornerColor">Line color</label>
+          <input type="color" id="cornerColor" value="#000000">
+          <label class="field-label" for="thicknessRange">Line thickness <span class="range-val" id="thicknessVal">0.4 pt</span></label>
+          <input type="range" id="thicknessRange" min="0.1" max="3" step="0.1" value="0.4">
+          <div class="hint">0.4 pt is the standard hairline for print crop marks.</div>
+        </div>
+      </div>
+
+      <div class="section panel" role="tabpanel" id="panel-grommets" aria-labelledby="tab-grommets" hidden>
+        <div class="toggle-row">
+          <label for="grommetToggle">Show grommet markers</label>
+          <span class="switch"><input type="checkbox" id="grommetToggle"><span class="slider-toggle"></span></span>
+        </div>
+        <div id="grommetOptions">
+          <label class="field-label" for="holeMode">Number of holes</label>
+          <select id="holeMode">
+            <option value="auto" selected>Auto (uses spacing)</option>
+            <option value="4">4 holes (corners only)</option>
+            <option value="custom">Choose my own number</option>
+          </select>
+          <div class="row">
+            <div id="holeCountWrap" hidden><label class="field-label" for="holeCount">Total holes</label>
+              <input type="number" inputmode="numeric" id="holeCount" value="8" min="4" max="200" step="1"></div>
+            <div id="spacingWrap"><label class="field-label" for="grommetSpacing">Spacing (in)</label>
+              <input type="number" inputmode="decimal" id="grommetSpacing" value="24" min="4" step="1"></div>
+            <div><label class="field-label" for="grommetSize">Hole size (in)</label>
+              <input type="number" inputmode="decimal" id="grommetSize" value="0.30" min="0.2" step="0.05"></div>
+          </div>
+          <label class="field-label" for="grommetColor">Grommet color</label>
+          <input type="color" id="grommetColor" value="#c9c9c9">
+          <div class="hint">Places a ring at each corner, with the rest spread evenly along the edges, centered in the margin.</div>
+        </div>
+      </div>
+
+      <div id="warnBox" aria-live="polite"></div>
+      <details class="stats" id="details" hidden><summary>Print details</summary><div id="statsBox"></div></details>
+      <button type="button" class="link" id="resetBtn">Reset all settings</button>
+    </div>
+
+    <div class="export">
+      <div id="notice" class="warn" role="status" hidden></div>
+      <div id="progWrap" hidden>
+        <progress id="prog" max="1" value="0" aria-label="Export progress"></progress>
+        <button type="button" class="secondary" id="cancelBtn">Cancel</button>
+      </div>
+      <div class="export-row">
+        <div id="priceBox" hidden></div>
+        <button type="button" class="primary" id="downloadBtn" disabled>Download PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
